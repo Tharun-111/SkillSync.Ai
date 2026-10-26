@@ -1,0 +1,8 @@
+{
+  "appId": "com.skillsync.ai",
+  "appName": "SkillSync AI",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

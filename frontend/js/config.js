@@ -1,0 +1,1 @@
+window.SKILLSYNC_API_BASE = window.SKILLSYNC_API_BASE || '';

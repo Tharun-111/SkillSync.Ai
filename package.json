@@ -1,0 +1,37 @@
+{
+  "name": "skillsync-ai",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "desktop": "electron .",
+    "desktop:pack": "electron-builder --dir",
+    "desktop:dist": "electron-builder",
+    "build:android-web": "node scripts/build-android-web.mjs",
+    "android:apk": "node scripts/build-android-apk.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "electron": "^38.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "main": "desktop/main.cjs",
+  "build": {
+    "appId": "com.skillsync.ai",
+    "productName": "SkillSync AI",
+    "files": [
+      "desktop/**/*",
+      "frontend/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist/desktop"
+    },
+    "win": {
+      "target": ["nsis"]
+    }
+  }
+}
