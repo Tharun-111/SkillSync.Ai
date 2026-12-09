@@ -1,4 +1,6 @@
-from pydantic import BaseModel, Field
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, HttpUrl, StringConstraints, field_validator
 
 
 class RegisterIn(BaseModel):
@@ -42,3 +44,27 @@ class AutoIn(BaseModel):
 
 class ApplyIn(BaseModel):
     job_id: str
+
+OpportunityStage = Literal["Saved", "Applied", "Interviewing", "Offer", "Closed"]
+OpportunityName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
+
+
+class OpportunityIn(BaseModel):
+    title: OpportunityName
+    company: OpportunityName
+    posting_url: HttpUrl
+    stage: OpportunityStage = "Saved"
+
+    @field_validator("posting_url")
+    @classmethod
+    def clean_posting_url(cls, url: HttpUrl) -> HttpUrl:
+        if url.username or url.password:
+            raise ValueError("Use a public posting link without login credentials")
+        canonical = str(url).split("#", 1)[0]
+        if len(canonical) > 500:
+            raise ValueError("Use a posting link of at most 500 characters")
+        return HttpUrl(canonical)
+
+
+class OpportunityOut(OpportunityIn):
+    id: int

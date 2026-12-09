@@ -77,3 +77,17 @@ class Application(Base):
     status: Mapped[str] = mapped_column(String(20), default="Submitted")
     day: Mapped[str] = mapped_column(String(10))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+
+
+class TrackedOpportunity(Base):
+    """A user's private record of a real opening; never an employer submission."""
+
+    __tablename__ = "tracked_opportunities"
+    __table_args__ = (UniqueConstraint("user_id", "posting_url"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    title: Mapped[str] = mapped_column(String(150))
+    company: Mapped[str] = mapped_column(String(150))
+    posting_url: Mapped[str] = mapped_column(String(500))
+    stage: Mapped[str] = mapped_column(String(20), default="Saved")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)

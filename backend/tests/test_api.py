@@ -99,3 +99,51 @@ def test_github_evidence_and_bad_url(client):
     assert r.status_code == 201 and r.json()["st"] == "Verified"
     r = client.post("/api/evidence", json={"type": "Project", "title": "Campus portal with SQL"}, headers=h)
     assert r.json()["st"] == "Needs review"
+
+
+def test_track_real_opportunity_lifecycle_and_privacy(client):
+    h = signup(client)
+    other = signup(client, "second@example.com")
+    listing = {"title": " Data Intern ", "company": " Sample Co ",
+               "posting_url": "https://example.org/openings/intern#details"}
+    assert client.get("/api/opportunities").status_code == 401
+    assert client.get("/api/opportunities", headers=h).json() == []
+    created = client.post("/api/opportunities", headers=h, json=listing)
+    assert created.status_code == 201
+    saved = created.json()
+    assert saved == {"id": saved["id"], "title": "Data Intern", "company": "Sample Co",
+                     "posting_url": "https://example.org/openings/intern", "stage": "Saved"}
+    path = f"/api/opportunities/{saved['id']}"
+    assert client.get("/api/opportunities", headers=other).json() == []
+    assert client.put(path, headers=other, json=listing).status_code == 404
+    assert client.delete(path, headers=other).status_code == 404
+    assert client.post("/api/opportunities", headers=h, json=listing).status_code == 409
+    assert client.post("/api/opportunities", headers=other, json=listing).status_code == 201
+
+    updated = client.put(path, headers=h, json={**listing, "stage": "Interviewing",
+                                              "title": "Data Science Intern"})
+    assert updated.status_code == 200
+    assert updated.json()["stage"] == "Interviewing"
+    assert updated.json()["title"] == "Data Science Intern"
+    assert client.get("/api/opportunities", headers=h).json() == [updated.json()]
+    assert client.get("/api/applications", headers=h).json() == []
+    assert client.delete(path, headers=h).status_code == 204
+    assert client.get("/api/opportunities", headers=h).json() == []
+
+
+@pytest.mark.parametrize("posting_url", [
+    "file:///listing.pdf",
+    "https://user:password@example.org/openings/intern",
+    "https://example.org/" + "a" * 501,
+])
+def test_tracker_rejects_unsupported_links(client, posting_url):
+    h = signup(client)
+    body = {"title": "Role", "company": "Company", "posting_url": posting_url}
+    assert client.post("/api/opportunities", headers=h, json=body).status_code == 422
+
+
+def test_tracker_validates_stage_and_nonblank_names(client):
+    h = signup(client)
+    body = {"title": "Role", "company": "Company", "posting_url": "https://example.org/job"}
+    assert client.post("/api/opportunities", headers=h, json={**body, "stage": "Unknown"}).status_code == 422
+    assert client.post("/api/opportunities", headers=h, json={**body, "title": "   "}).status_code == 422

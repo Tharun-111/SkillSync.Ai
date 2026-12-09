@@ -1,20 +1,32 @@
 # SkillSync AI — Evidence-Driven Career Intelligence
 
-> Don't just claim a skill. Prove it with evidence.
+SkillSync helps students turn project and résumé evidence into a skill profile, compare it with a target role, and track real job applications in one private workspace. It does **not** apply to jobs for you.
 
-A full-stack web app: students upload a resume, link GitHub projects, pick a target role, see evidence-based
-skill gaps, complete graded challenges, and get job matches (with optional auto-apply at a match threshold).
+| Workflow | What it does |
+|---|---|
+| Skill profile | Extract skills from a résumé, add evidence, and compare gaps against a target role. |
+| Practice | Explore sample job matches and complete rule-based repository challenges. |
+| My Job Tracker | Save real job links and move each opportunity from Saved to Applied, Interviewing, Offer, or Closed. |
 
-## Run it
+## Quick start
 
-**Option A: local (Python 3.10+)**
+Use Python 3.10+ from a clean checkout. The FastAPI server serves both the web UI and API.
+
 ```bash
 cd backend
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+python -m venv .venv
+source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+EVAL_MODE=simulated python -m uvicorn app.main:app --reload
 ```
-Open http://localhost:8000. FastAPI serves both the API (`/api`) and the UI. API docs: http://localhost:8000/docs
+
+Open [the app](http://localhost:8000), [API docs](http://localhost:8000/docs), or [health check](http://localhost:8000/api/health). On Windows PowerShell, set `$env:EVAL_MODE = "simulated"` before the last command.
+
+**Two-minute demo:** Register a test account, open **My Job Tracker**, save a sample posting using `https://example.com/jobs/analyst`, set it to Interviewing, reload, and check that the change stayed saved. Edit or remove the test posting. Use sample files rather than a real résumé when evaluating a hosted demo.
+
+### Docker
+
+From the repository root, run `docker compose up --build` and open [localhost:8000](http://localhost:8000). Compose stores the local SQLite file in a named volume. Copy `.env.example` to `.env` to override defaults; never commit actual credentials.
 
 ## Run as a desktop app (Windows)
 
@@ -26,15 +38,6 @@ npm run desktop
 ```
 
 By default, the desktop app connects to `http://127.0.0.1:8000`. To connect it to a different backend, set `SKILLSYNC_API_BASE` before launching. To create a Windows installer, run `npm run desktop:dist`; the installer is written to `dist/desktop`.
-
-**Option B: Docker**
-```bash
-docker compose up --build
-```
-
-Copy `.env.example` to `.env` (or export the variables) to change settings. Set a real `SECRET_KEY` before deploying.
-
-**Tests:** `cd backend && pytest`
 
 ## Build an Android APK
 
@@ -57,14 +60,14 @@ backend/
     main.py          FastAPI app, serves /api and the frontend
     config.py        env settings
     database.py      SQLAlchemy engine/session (SQLite default; set DATABASE_URL for Postgres)
-    models.py        User, Skill, Evidence, Submission, Application
+    models.py        User, Skill, Evidence, Submission, Application, Opportunity
     schemas.py       request validation (Pydantic)
     security.py      PBKDF2 password hashing + JWT auth
     catalog.py       roles, challenges (with repo checks), jobs, skill keywords
     services.py      skill credit, gap analysis, job matching, auto-apply, resume/GitHub parsing
     evaluator.py     rule-based challenge grader
     github.py        read-only GitHub client
-    routers/         auth, profile, career, challenges
+    routers/         auth, profile, career, challenges, opportunities
   tests/             API tests
 frontend/
   index.html, css/styles.css
@@ -81,8 +84,16 @@ frontend/
   Scores of 50% or more credit the challenge's skills and add an `Assessment` source.
 - A skill is **Verified** when it has 2+ independent evidence sources.
 - **Job match** = average of `min(skill level / 60, 1)` over a job's required skills.
-- **Auto-apply** (off by default): applies to jobs at or above your threshold, within a daily cap, never twice to
-  the same role. Applications can be withdrawn.
+- **Practice auto-apply** (off by default): records sample applications at or above your threshold, within a daily cap, never twice for the same sample role. No employer is contacted.
+
+## Use the job tracker
+
+1. Create an account and open **My Job Tracker**.
+2. Save a real posting with its role title, company and HTTP(S) link.
+3. Use **Open posting** to apply directly on the employer's site. Return to the tracker and edit the stage as it changes: Saved, Applied, Interviewing, Offer, or Closed.
+4. Edit or remove a record at any time. Records are visible only to the signed-in account.
+
+**Job Matches** and **Application Practice** use a sample catalog; they do not submit applications. The actual tracker never downloads the posting, sends résumé data, or contacts any employer.
 
 ## API (all under `/api`, JWT bearer auth except `/auth/*`)
 | Method | Path | Purpose |
@@ -99,11 +110,25 @@ frontend/
 | GET | `/evaluations/{id or latest}` | evaluation results |
 | GET | `/jobs` | ranked job matches |
 | GET/PUT | `/auto-apply` | `{on, min, cap}` |
-| GET/POST | `/applications`, POST `/applications/{id}/withdraw` | application history |
+| GET/POST | `/applications`, POST `/applications/{id}/withdraw` | sample application history; nothing is sent |
+| GET/POST | `/opportunities` | list and create your private real-posting records |
+| PUT/DELETE | `/opportunities/{id}` | update role, company, posting URL or stage; or remove a record |
 
-## Production to-do
-- Replace the static job list in `catalog.py` with a real job feed, and make "apply" call the job board or ATS.
-- Add Alembic migrations and use Postgres.
-- Add rate limiting, email verification and password reset.
-- The grader is rule-based; plug an LLM reviewer into `evaluator.evaluate` (keep the return shape).
-- `EVAL_MODE=simulated` gives deterministic offline grading for demos and tests.
+## Verify changes
+
+```bash
+(cd backend && python -m pytest -q)
+node --test frontend/tests/tracker.test.cjs
+```
+
+The API suite checks authenticated access, persistence, input validation and cross-account isolation for job records. The frontend suite exercises form payloads and tracker rendering. Run the two-minute demo against a started server as a final smoke check. These tests do not validate a Windows build, Android APK, live GitHub grading or hosting.
+
+## Hosting checklist
+
+1. Install with `python -m pip install -r backend/requirements.txt` and start with `python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port "$PORT"` from the repository root.
+2. Set a long random `SECRET_KEY` via the host's secret settings. Do not deploy with the development default.
+3. Use a persistent database for any real accounts and job records. The default SQLite file is fine locally; on an ephemeral free instance, treat it as resettable and use only sample data.
+4. Use `EVAL_MODE=simulated` for a repeatable demo. Live repository grading uses public GitHub data and is subject to GitHub rate limits; `GITHUB_TOKEN` is optional and must be kept private.
+5. Check `/api/health` and repeat the tracker smoke check over HTTPS before sharing a live link.
+
+Production still needs schema migrations, account recovery, abuse controls, and a review of résumé and personal-data handling. The job tracker stores links privately; it never contacts employers.
