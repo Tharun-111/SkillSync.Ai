@@ -1,10 +1,14 @@
 """Runtime settings, read from environment variables (see .env.example)."""
 import os
+import secrets
 from pathlib import Path
 
 
 class Settings:
-    secret_key = os.getenv("SECRET_KEY", "dev-secret-change-me")
+    demo = os.getenv("SKILLSYNC_DEMO") == "1"
+    hosted = os.getenv("RENDER") == "true" or os.getenv("SKILLSYNC_HOSTED") == "1"
+    configured_secret = os.getenv("SECRET_KEY", "")
+    secret_key = configured_secret or secrets.token_urlsafe(48)
     database_url = os.getenv("DATABASE_URL", "sqlite:///./skillsync.db")
     token_minutes = int(os.getenv("TOKEN_MINUTES", "720"))
     github_token = os.getenv("GITHUB_TOKEN", "")  # optional: raises GitHub API rate limits

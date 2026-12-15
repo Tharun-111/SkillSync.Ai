@@ -14,9 +14,19 @@ ROLES = {
     "Backend Developer": {"d": "Build reliable APIs and services.",
         "r": {"Python": "Advanced", "FastAPI": "Advanced", "SQL": "Advanced",
               "Docker": "Intermediate", "Git": "Intermediate"}},
+    "Data Analyst": {"d": "Turn raw data into clear reports and business decisions.",
+        "r": {"SQL": "Advanced", "Data Analysis": "Advanced", "Statistics": "Intermediate",
+              "Python": "Intermediate", "Data Visualization": "Intermediate"}},
+    "Full-Stack Developer": {"d": "Build accessible web interfaces and the APIs behind them.",
+        "r": {"JavaScript": "Advanced", "React": "Intermediate", "FastAPI": "Intermediate",
+              "SQL": "Intermediate", "Git": "Intermediate"}},
 }
 
 JOBS = [
+    {"id": "analyst", "t": "Data Analyst Intern", "co": "Example Studio", "loc": "Hybrid · Chennai",
+     "sk": ["SQL", "Data Analysis", "Data Visualization", "Statistics"]},
+    {"id": "fullstack", "t": "Full-Stack Developer Intern", "co": "Example Works", "loc": "Remote",
+     "sk": ["JavaScript", "React", "SQL", "Git"]},
     {"id": "mle", "t": "Machine Learning Engineer", "co": "Northwind AI", "loc": "Remote",
      "sk": ["Python", "Machine Learning", "SQL", "Docker", "MLOps"]},
     {"id": "jds", "t": "Junior Data Scientist", "co": "Lumen Analytics", "loc": "Bengaluru",
@@ -28,6 +38,10 @@ JOBS = [
 ]
 
 SKILL_KEYWORDS = {
+    "Data Analysis": r"data analy(?:sis|tics)|pandas|exploratory data analysis",
+    "Data Visualization": r"data visuali[sz]ation|power bi|tableau|matplotlib|seaborn|plotly",
+    "JavaScript": r"\bjavascript\b|\btypescript\b|node\.js",
+    "React": r"\breact(?:js)?\b|next\.js",
     "Python": r"\bpython\b",
     "Machine Learning": r"machine learning|scikit-learn|sklearn|tensorflow|pytorch|xgboost|\bml\b",
     "SQL": r"\bsql\b|postgres|mysql|sqlite",

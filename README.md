@@ -132,3 +132,34 @@ The API suite checks authenticated access, persistence, input validation and cro
 5. Check `/api/health` and repeat the tracker smoke check over HTTPS before sharing a live link.
 
 Production still needs schema migrations, account recovery, abuse controls, and a review of résumé and personal-data handling. The job tracker stores links privately; it never contacts employers.
+
+## Career coach and hosting
+
+The Career Coach shows four tools: a study roadmap, portfolio project planner, interview
+practice, and application preparation. The built-in planner uses the selected role and
+measured skill gaps. It is deterministic, not an LLM. Resume extraction uses curated
+keyword patterns, skill scoring and job matching use explicit rules, and challenge
+evaluation checks repository evidence. A coach answer never changes the underlying
+scores or applies to jobs.
+
+For an optional cloud coach, set the key and a supported model ID for OpenAI, Google
+Gemini, Anthropic, or OpenRouter using the variables in `.env.example`. Also set
+`COACH_ALLOWED_EMAILS` to a comma-separated list of authorized account emails. Leave
+unused providers blank. Configure provider-side billing limits; the app also limits
+calls per process. Models are selected per plan. The app requires explicit consent and
+sends only the target role, numeric skill levels and requested planning task. It does
+not send uploaded files, profile contact information, or job tracker records. Keep
+provider keys out of Git; no key or live provider test is needed for the built-in planner.
+
+**Public sample web deployment:** Start with `sh scripts/start-demo.sh`. This creates an
+isolated fictional workspace with no real login, résumé upload, or repository
+submission. Cloud model calls are off. Tracker changes in the public demo are for
+practice and can disappear after the service restarts. Do not enter private data there.
+
+**Personal workspace:** Use the normal backend command, not the demo script.
+For hosting with real data (`SKILLSYNC_HOSTED=1`), configure HTTPS with your host,
+a stable strong `SECRET_KEY`, and persistent PostgreSQL via
+`DATABASE_URL=postgresql+psycopg://...`. Set up backups and test recovery and
+account administration before inviting other users. The public sample deployment
+does not provision or verify a production database. Android and desktop wrappers
+are separate distributions; a web deployment does not publish either wrapper.

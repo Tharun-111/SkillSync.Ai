@@ -75,7 +75,7 @@ async def upload_resume(file: UploadFile = File(...), user: m.User = Depends(cur
     name = file.filename or "resume.txt"
     if not name.lower().endswith((".pdf", ".docx", ".txt", ".md")):
         raise HTTPException(415, "Upload a PDF, DOCX or TXT file")
-    data = await file.read()
+    data = await file.read(MAX_UPLOAD + 1)
     if len(data) > MAX_UPLOAD:
         raise HTTPException(413, "File too large (max 5 MB)")
     try:
