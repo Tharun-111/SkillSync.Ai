@@ -60,3 +60,7 @@ label{display:grid;gap:4px;font-size:.85rem;font-weight:600;margin-bottom:12px}i
 @media(prefers-reduced-motion:reduce){main{animation:none}}
 .sample-notice{padding:9px 12px;margin-bottom:16px;background:var(--infb);color:var(--inf);border-radius:8px;font-size:.85rem;font-weight:650}
 @media(max-width:860px){html,body{overflow-x:clip}.card{min-width:0;overflow-wrap:anywhere}.card svg{max-width:100%;flex-shrink:0}.card .row>div{min-width:0}.btn{max-width:100%;white-space:normal}}
+#application-review .card{margin-top:16px}
+#application-review label:has(input[type="checkbox"]){display:flex;align-items:center;margin-top:14px}
+#application-review input[type="checkbox"]{width:auto;flex:none}
+#application-review textarea{resize:vertical}

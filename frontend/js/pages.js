@@ -27,6 +27,28 @@ const v=e.ev;return hd('Evaluation Results',e.t,`<a class="btn ghost" href="#/ch
 <div class="grid g2"><div class="card"><h2>Strengths</h2>${list(v.s)}</div><div class="card"><h2>Weaknesses</h2>${list(v.w)}</div><div class="card"><h2>Missing requirements</h2>${list(v.x)}</div><div class="card"><h2>Improvement suggestions</h2>${list(v.i)}</div></div>
 <div class="card tw"><h2>Updated proficiency</h2>${e.ups.length?'':'<p class="mu sm">Scores below 50% don’t earn skill credit yet. Apply the suggestions and resubmit.</p>'}<table><thead><tr><th>Skill</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody>${e.ups.map(u=>`<tr><td><b>${u.n}</b></td><td>${LV(u.a)} (${u.a}%)</td><td>${LV(u.b)} (${u.b}%)</td><td>${E('+'+(u.b-u.a),'ok')}</td></tr>`).join('')}</tbody></table>${e.auto?`<p class="sm" style="margin-top:12px">${E('Practice auto-apply','ok')} Your updated profile met your threshold, so ${e.auto} practice application${e.auto>1?'s were':' was'} recorded. Nothing was sent to employers. <a href="#/applications">Review</a></p>`:''}<a class="btn" style="margin-top:14px" href="#/jobs">See updated job matches</a></div>`},
 async jobs(){const[j,A,ap]=await Promise.all([api.jobs(),api.auto(),api.apps()]);const applied=t=>ap.find(a=>a.t==t);return hd('Job Recommendations','Sample openings ranked by how much of each role you can prove. These are not live vacancies.',`<a class="btn ghost" href="#/applications">Auto-apply: ${A.on?'On · ≥'+A.min+'%':'Off'}</a>`)+`<div class="grid g2">${j.map(x=>`<div class="card"><div class="row sb"><div><h2 style="margin:0">${x.t}</h2><p class="mu sm">${x.co} · ${x.loc}</p></div>${E(x.m+'% match',x.m>=75?'ok':x.m>=55?'wn':'er')}</div>${bar(x.m,col(x.m))}<p class="sm"><b>Strong matches</b></p><p class="sm" style="color:var(--ok)">${x.ok.map(n=>'✓ '+n).join('<br>')||'—'}</p><p class="sm" style="margin-top:8px"><b>Skill gaps</b></p><p class="sm" style="color:var(--wn)">${x.no.map(n=>'⚠ '+n).join('<br>')||'None'}</p><p class="mu sm" style="margin-top:10px"><b>Why recommended:</b> You can already prove ${x.ok.length} of ${x.sk.length} required skills.${x.no.length?` Strengthening ${x.no[0]} is the fastest way to raise this match.`:' You meet every core requirement.'}</p><div style="margin-top:12px">${applied(x.t)?E(applied(x.t).st+' · '+applied(x.t).how,applied(x.t).st=='Withdrawn'?'wn':'ok'):`<button class="btn ghost" onclick="applyJ('${x.id}')">Practice applying</button>`}</div></div>`).join('')}</div>`},
+async ["apply-agent"](id){
+  const sample=sampleMode();
+  const [roles,skills]=sample?[[],[]]:await Promise.all([api.opportunities(),api.skills()]);
+  const selected=roles.find(row=>String(row.id)===id)||(!id?roles[0]:null);
+  const job=sample?{title:'Data Analyst Intern',company:'Harbor Sample Labs',posting_url:''}:selected;
+  const nav=roles.length?`<label>Saved posting<select id="application-posting" onchange="go('apply-agent/'+this.value)">`+
+    roles.map(row=>`<option value="${row.id}"${selected?.id===row.id?' selected':''}>${escapeHtml(row.title)} · ${escapeHtml(row.company)}</option>`).join('')+'</select></label>':'';
+  const intro=hd('Application Studio',sample?'Fictional example. You can download the sample résumé; nothing is submitted.':'Compare a saved posting with your skills and prepare a tailored résumé before applying.');
+  if(!job)return intro+'<div class="card"><p>Save a posting from an employer’s careers page first.</p><a class="btn" href="#/tracker">Open job tracker</a></div>';
+  const lock=sample?' readonly':'';
+  const text=(label,name,value,attrs='')=>`<label>${label}<input name="${name}" value="${escapeHtml(value)}" ${attrs}${lock}></label>`;
+  const area=(label,name,value,attrs='')=>`<label>${label}<textarea name="${name}" rows="3" maxlength="5000" ${attrs}${lock}>${escapeHtml(value)}</textarea></label>`;
+  return intro+`<div class="card"><h2>${escapeHtml(job.title)} · ${escapeHtml(job.company)}</h2>${nav}
+    <p class="mu">Draft inputs stay in this page. The app does not verify posting eligibility or send anything to an employer.</p>
+    <form id="application-studio" data-title="${escapeHtml(job.title)}" data-company="${escapeHtml(job.company)}" data-url="${escapeHtml(job.posting_url)}" onsubmit="return prepareApplication(event)" oninput="clearApplicationReview()">
+      <div class="grid g2">${text('Your name','name',sample?'Asha Example':'','required maxlength="100" autocomplete="off"')}${text('Contact details (optional)','contact',sample?'asha@example.invalid':'','maxlength="220" autocomplete="off"')}</div>
+      <div class="grid g2">${area('Skills required in the posting (one per line or comma separated)','requirements',sample?'SQL, Python, Tableau':'','required')}${area('Your actual skills (review profile suggestions)','skills',sample?'SQL, Python, Excel':skills.filter(s=>s.src?.length).map(s=>s.n).filter(Boolean).join(', '),'required')}</div>
+      ${area('Your actual experience and projects (one entry per line)','experience',sample?'Built a SQL dashboard to summarise fictional retail orders.\nOrganised sample data in Excel.':'')}
+      ${area('Education (one entry per line)','education',sample?'B.E. Computer Science, Example College':'')}
+      <button type="submit" class="btn">Prepare application</button>
+    </form></div><section id="application-review" aria-label="Application review"></section>`
+},
 async tracker(id){
   const records=await api.opportunities();
   const editing=records.find(item=>String(item.id)===id);
@@ -45,6 +67,7 @@ async tracker(id){
       <div class="row sb"><h3>${escapeHtml(row.title)}</h3>${E(escapeHtml(row.stage),row.stage==='Offer'?'ok':'in')}</div>
       <p class="mu">${escapeHtml(row.company)}</p>
       <div class="row" style="margin-top:12px"><a class="btn ghost" href="${escapeHtml(row.posting_url)}" target="_blank" rel="noopener noreferrer">Open posting</a>
+      <a class="btn ghost" href="#/apply-agent/${row.id}">Prepare application</a>
       <a class="btn ghost" href="#/tracker/${row.id}">Edit</a><button class="btn ghost" onclick="removeOpportunity(${row.id},this)">Remove</button></div>
     </article>`).join(''):'<p class="mu">No tracked opportunities yet.</p>'}</div>`
 },

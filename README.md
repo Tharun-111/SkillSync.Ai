@@ -163,3 +163,21 @@ a stable strong `SECRET_KEY`, and persistent PostgreSQL via
 account administration before inviting other users. The public sample deployment
 does not provision or verify a production database. Android and desktop wrappers
 are separate distributions; a web deployment does not publish either wrapper.
+
+### Application Studio: matching and résumé preparation
+
+Save a posting in **My Job Tracker**, then open **Application Studio**. Copy the
+required skills from the posting, confirm which skills you actually have, and
+enter your own project, experience, and education details. The feature compares
+the two skill lists, prioritizes matching experience, previews a one-column
+résumé, and exports an editable DOCX. It also drafts an unsent application
+message. Neither output invents qualifications or guarantees an ATS result.
+
+Draft inputs are processed in the browser and not saved or sent. Review the
+draft and verify the employer link before continuing to the employer's site.
+The app does not fetch live vacancies, submit applications, or change tracker
+status automatically. The public sample workspace uses a locked fictional
+example and has no outbound application step.
+
+Run `node --test frontend/tests/*.test.cjs` for the tracker and Application
+Studio checks.

@@ -53,6 +53,54 @@ async function buildCoachPlan(e){
   finally { button.disabled=false; }
   return false;
 }
+function clearApplicationReview(){
+  $('application-review')?.replaceChildren();
+}
+function prepareApplication(event){
+  event.preventDefault();
+  const form=event.currentTarget, output=$('application-review');
+  output.replaceChildren();
+  let draft;
+  try{
+    draft=applicationStudio.prepare({...Object.fromEntries(new FormData(form)),title:form.dataset.title,company:form.dataset.company});
+  }catch(error){output.textContent=error.message;return false}
+  const panel=document.createElement('div');
+  panel.className='card';
+  function line(tag,value){
+    const node=document.createElement(tag);node.textContent=value;panel.append(node);return node;
+  }
+  const heading=line('h2','Review application');
+  heading.tabIndex=-1;
+  line('p',draft.matched.length+' of '+draft.required+' listed skills matched. This is not an eligibility check.');
+  line('p','Matches: '+(draft.matched.join(', ')||'None'));
+  line('p','Not in your skills list: '+(draft.missing.join(', ')||'None'));
+  function preview(title,value){
+    const label=line('label',title);
+    const area=document.createElement('textarea');area.value=value;area.rows=9;area.readOnly=true;label.append(area);
+  }
+  preview('ATS-friendly résumé draft',draft.resume);
+  preview('Unsent application message',draft.email);
+  const download=line('button',sampleMode()?'Download sample DOCX':'Download résumé DOCX');
+  download.className='btn';
+  download.type='button';
+  download.addEventListener('click',()=>{
+    const url=URL.createObjectURL(applicationStudio.docx(draft.sections));
+    const a=document.createElement('a');a.href=url;a.download='SkillSync-Resume.docx';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  const url=sampleMode()?null:applicationStudio.postingURL(form.dataset.url);
+  if(url){
+    const label=line('label','');
+    const ok=document.createElement('input');ok.type='checkbox';
+    label.append(ok,document.createTextNode(' I reviewed my details and verified this is the employer’s application page.'));
+    const open=line('a','Continue to '+new URL(url).hostname);
+    open.style.display='none';open.className='btn ghost';open.target='_blank';open.rel='noopener noreferrer';
+    ok.addEventListener('change',()=>{open.style.display=ok.checked?'':'none';if(ok.checked)open.href=url;else open.removeAttribute('href')});
+    line('p','Submit on the employer’s site yourself. Opening it does not share or submit your draft.');
+  }else if(!sampleMode()){line('p','Use a verified HTTPS posting link to continue.')}
+  output.append(panel);heading.focus();
+  return false;
+}
 /* ===== Router ===== */
 const PUB=['','login','register'];
 async function route(){const[p='',id]=location.hash.slice(2).split('/');
