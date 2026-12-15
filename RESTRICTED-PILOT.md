@@ -1,0 +1,11 @@
+# SkillSync restricted pilot
+
+Do not replace the public sample or enable unrestricted registration. This branch is deployment preparation, not a live release. It does not install an access gateway. The launch acknowledgment is an operator check, not an authentication mechanism.
+
+1. Create a separate Python service from this branch, with build command `python -m pip install -r backend/requirements.txt`, start command `sh scripts/start-restricted-pilot.sh`, and health path `/api/health`. Disable automatic deployment. Keep the public sample's settings and service unchanged.
+2. Block direct public access to the service, including via its default origin hostname, and require organization-controlled access at the HTTPS gateway for every application and API route. Verify from an external client that neither the UI nor direct API calls can bypass it. Do not set `SKILLSYNC_RESTRICTED_INGRESS_VERIFIED=1` until that external check passes.
+3. Set `DATABASE_URL` privately to a dedicated PostgreSQL connection, and generate a long random `SECRET_KEY` in your host's secret manager. Do not use any real data on an expiring trial database. Initially set `EVAL_MODE=simulated`; leave all AI provider keys and coach allowlists unset.
+4. Verify the HTTPS health check reports `workspace`; anonymous access to private APIs is denied; the public sample login is unavailable. Using fictional accounts and a synthetic résumé, check registration, résumé analysis, the built-in coach, and private opportunity tracking. Check account separation, persistence after restart, and an actual database backup and restore to a separate instance.
+5. Before taking real résumés or allowing external users, review retention/deletion, upload controls, account verification/recovery, operational monitoring, and abuse prevention. Choose and test a migration strategy before updating an existing data-bearing instance. Configure optional AI separately only with authorized keys, spend limits, and provider privacy review. Roll back by closing pilot access and redeploying the last accepted commit; do not automatically replace or restore a production database.
+
+Reference: [Render full-stack hosting](https://render.com/hosting/web-apps) and [free plan limitations](https://render.com/docs/free).
