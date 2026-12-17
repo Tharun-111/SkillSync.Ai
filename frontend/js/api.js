@@ -10,7 +10,7 @@ if(r.status==401&&token){logout();throw new Error('Session expired. Please log i
 if(!r.ok){let m='Request failed ('+r.status+')';try{const j=await r.json();m=typeof j.detail=='string'?j.detail:(j.detail||[]).map(d=>d.msg).join('; ')||m}catch(e){}const err=new Error(m);err.status=r.status;throw err}
 return r.status===204?null:r.json()}
 const api={
-health:()=>call('GET','/health'),startDemo:()=>call('POST','/auth/demo'),
+health:()=>call('GET','/health'),socialProviders:()=>call('GET','/auth/social/providers'),finishSocial:()=>call('POST','/auth/social/finish'),startDemo:()=>call('POST','/auth/demo'),
 coachModels:()=>call('GET','/coach/models'),coachPlan:b=>call('POST','/coach/plan',b),
 register:b=>call('POST','/auth/register',b),login:b=>call('POST','/auth/login',b),
 me:()=>call('GET','/me').then(u=>(state.user=u,state.target=u.target,u)),saveMe:u=>call('PUT','/me',u),

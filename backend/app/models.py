@@ -91,3 +91,22 @@ class TrackedOpportunity(Base):
     posting_url: Mapped[str] = mapped_column(String(500))
     stage: Mapped[str] = mapped_column(String(20), default="Saved")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+
+
+class SocialIdentity(Base):
+    """Provider identities are never linked to a local account by email."""
+    __tablename__ = "social_identities"
+    __table_args__ = (UniqueConstraint("provider", "issuer", "subject"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    provider: Mapped[str] = mapped_column(String(30))
+    issuer: Mapped[str] = mapped_column(String(255))
+    subject: Mapped[str] = mapped_column(String(255))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+
+
+class SocialTicket(Base):
+    """A short-lived, single-use bridge to the existing application session."""
+    __tablename__ = "social_tickets"
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    expires: Mapped[int] = mapped_column(Integer, index=True)

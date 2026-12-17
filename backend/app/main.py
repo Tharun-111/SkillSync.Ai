@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from . import models  # noqa: F401  (registers tables)
 from .config import settings
 from .database import Base, engine
-from .routers import auth, career, challenges, coach, opportunities, profile
+from .routers import auth, career, challenges, coach, opportunities, profile, social
 
 
 @asynccontextmanager
@@ -24,10 +24,11 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="SkillSync AI API", version="1.0.0", lifespan=lifespan)
+social.configure(app)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://localhost:5173", "https://localhost", "null"],
                    allow_methods=["*"], allow_headers=["*"])
 
-for r in (auth.router, profile.router, career.router, challenges.router, opportunities.router, coach.router):
+for r in (auth.router, profile.router, career.router, challenges.router, opportunities.router, coach.router, social.router):
     app.include_router(r, prefix="/api")
 
 

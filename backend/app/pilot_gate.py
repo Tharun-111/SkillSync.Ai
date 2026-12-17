@@ -18,7 +18,7 @@ PILOT_LINK = "/skillsync-ai-tn01"
 TTL = 4 * 60 * 60
 
 
-def make_gate(origin, password_sha256, signing_key, upstream=None):
+def make_gate(origin, password_sha256, signing_key, upstream=None, social_redirects=False):
     address = urlsplit(origin)
     if (
         address.scheme != "https"
@@ -106,12 +106,12 @@ def make_gate(origin, password_sha256, signing_key, upstream=None):
                 payload = f"{int(time.time()) + TTL}.{secrets.token_hex(16)}"
                 response = RedirectResponse("/", 303)
                 response.set_cookie(COOKIE, f"{payload}.{sign(payload)}", max_age=TTL,
-                                    secure=True, httponly=True, samesite="strict")
+                                    secure=True, httponly=True, samesite="lax" if social_redirects else "strict")
             else:
                 response = form("That access code didn't match.", 401)
         elif path == LOGOUT and method == "POST" and same_origin:
             response = RedirectResponse(LOGIN, 303)
-            response.delete_cookie(COOKIE, secure=True, httponly=True, samesite="strict")
+            response.delete_cookie(COOKIE, secure=True, httponly=True, samesite="lax" if social_redirects else "strict")
         elif method not in {"GET", "HEAD", "OPTIONS"} and not same_origin:
             response = JSONResponse({"detail": "Same-origin request required"}, 403)
         elif not logged_in:
@@ -128,7 +128,8 @@ def make_gate(origin, password_sha256, signing_key, upstream=None):
                     message["headers"] = [
                         (name, value) for name, value in headers
                         if name.lower() not in {b"cache-control", b"referrer-policy"}
-                    ] + [(b"cache-control", b"no-store"), (b"referrer-policy", b"same-origin")]
+                    ] + [(b"cache-control", b"no-store"), (b"referrer-policy",
+                           b"no-referrer" if path.endswith("/callback") else b"same-origin")]
                 await send(message)
             return await upstream(scope, receive, no_cache)
         return await decorate(response)(scope, receive, send)
@@ -158,4 +159,5 @@ def create_app():
         os.environ.pop(name, None)
     os.environ["DATABASE_URL"] = dsn
     from .main import app
-    return make_gate(origin, digest, key, app)
+    from .routers.social import providers
+    return make_gate(origin, digest, key, app, social_redirects=bool(providers))

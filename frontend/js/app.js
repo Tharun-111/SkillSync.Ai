@@ -104,6 +104,16 @@ function prepareApplication(event){
 /* ===== Router ===== */
 const PUB=['','login','register'];
 async function route(){const[p='',id]=location.hash.slice(2).split('/');
+if(p==='social-complete'&&!demoMode){
+  history.replaceState(null,'','/#/login');
+  try{const r=await api.finishSocial();setToken(r.token);go('dashboard');}
+  catch{await route();toast('Sign-in expired. Try again.');}
+  return;
+}
+if(p==='social-error'){
+  history.replaceState(null,'','/#/login');await route();toast('Could not sign in with that provider. Try again.');
+  return;
+}
 if(!PUB.includes(p)&&!token){go('login');return}
 if(token&&(p=='login'||p=='register')){go('dashboard');return}
 try{if(token&&!PUB.includes(p))await api.me();
