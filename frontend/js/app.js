@@ -74,6 +74,7 @@ function prepareApplication(event){
   line('p',draft.matched.length+' of '+draft.required+' listed skills matched. This is not an eligibility check.');
   line('p','Matches: '+(draft.matched.join(', ')||'None'));
   line('p','Not in your skills list: '+(draft.missing.join(', ')||'None'));
+  if (!sampleMode()) panel.append(gapLearning.render(document,draft.missing));
   function preview(title,value){
     const label=line('label',title);
     const area=document.createElement('textarea');area.value=value;area.rows=9;area.readOnly=true;label.append(area);

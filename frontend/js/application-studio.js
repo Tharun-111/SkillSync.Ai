@@ -12,6 +12,11 @@ const applicationStudio = (() => {
     return [...map.values()];
   };
   const key = s => s.toLowerCase();
+  const aliases = new Map([['python3','python'],['python 3','python'],
+    ['react.js','react'],['reactjs','react'],['fast api','fastapi'],
+    ['structured query language','sql'],['git version control','git'],
+    ['docker containers','docker'],['ml','machine learning']]);
+  const skillKey = s => aliases.get(key(s)) || key(s);
   function prepare(fields) {
     const name = clean(fields.name, 100), title = clean(fields.title, 150), company = clean(fields.company, 150);
     const contact = clean(fields.contact, 220);
@@ -22,15 +27,16 @@ const applicationStudio = (() => {
     if (!name || !title || !company || !needed.length || !stated.length) {
       throw new Error('Enter your name, skills, and at least one required skill for the posting.');
     }
-    const needSet = new Set(needed.map(key)), skillSet = new Set(stated.map(key));
-    const matched = stated.filter(s => needSet.has(key(s)));
-    const missing = needed.filter(s => !skillSet.has(key(s)));
+    const needSet = new Set(needed.map(skillKey)), skillSet = new Set(stated.map(skillKey));
+    const distinct = labels => [...new Map(labels.slice().reverse().map(s=>[skillKey(s),s])).values()].reverse();
+    const matched = distinct(stated.filter(s => needSet.has(skillKey(s))));
+    const missing = distinct(needed.filter(s => !skillSet.has(skillKey(s))));
     const priority = matched.map(s => new RegExp('(?:^|[^a-z0-9+#])' +
       key(s).replace(/[.*+?^$${}()|[\]\\]/g, '\\$&') + '(?:$|[^a-z0-9+#])'));
     const score = line => priority.filter(pattern => pattern.test(key(line))).length;
     const ranked = experience.slice().sort((a,b) => score(b)-score(a));
     const sections = [[name], ...(contact ? [[contact]] : []),
-      ['SKILLS', ...matched, ...stated.filter(s => !needSet.has(key(s)))],
+      ['SKILLS', ...matched, ...stated.filter(s => !needSet.has(skillKey(s)))],
       ...(ranked.length ? [['EXPERIENCE & PROJECTS', ...ranked]] : []),
       ...(education.length ? [['EDUCATION', ...education]] : [])];
     const resume = sections.map(group => group.join('\n')).join('\n\n');
@@ -38,7 +44,7 @@ const applicationStudio = (() => {
       'I would like to apply for the ' + title + ' role.',
       ...(matched.length ? ['My relevant skills include ' + matched.slice(0, 5).join(', ') + '.'] : []),
       'Please find my résumé attached for your review.', '', 'Thank you,', name].join('\n');
-    return {sections, resume, email, matched, missing, required: needed.length};
+    return {sections, resume, email, matched, missing, required: needSet.size};
   }
   function postingURL(value) {
     try {
