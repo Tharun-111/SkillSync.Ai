@@ -1,0 +1,13 @@
+.brand{font-weight:800;letter-spacing:-.025em;color:var(--t)}
+.pw>main{padding:0;animation:none}
+.showcase-card{margin:18px 0;padding:clamp(16px,4vw,30px)}
+.showcase-card h2{font-size:1.4rem}
+.showcase-card form,.showcase-card details,.showcase-card select,.showcase-card ol,.showcase-card #job-status,.showcase-card #sample-summary{margin:12px 0}
+.showcase-card label.check{display:flex;gap:8px;align-items:center}.check input{width:auto}
+.showcase-card summary{cursor:pointer;font-weight:650}
+.showcase-card pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px;background:var(--s2);padding:14px}
+#job-results .card{box-shadow:none;display:flex;flex-direction:column;gap:7px}
+#job-results a{align-self:flex-start}
+#sample-roadmap li{margin:14px 0}#sample-roadmap label{margin-top:12px}
+footer{padding:8px 0 20px}
+@media(max-width:510px){.grid.g2{grid-template-columns:minmax(0,1fr)}}

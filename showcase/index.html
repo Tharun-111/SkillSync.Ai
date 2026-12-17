@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Browse live employer openings and try a fictional skill-gap roadmap, practice checks, and résumé draft. No sign-in or uploads.">
+<meta property="og:title" content="SkillSync AI_tn01 · Public showcase">
+<meta property="og:description" content="Live employer openings and a hands-on sample career roadmap. No account needed.">
+<title>SkillSync AI_tn01 · Public showcase</title>
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/showcase.css">
+<script defer src="/assets/application-studio.js"></script>
+<script defer src="/assets/gap-learning.js"></script>
+<script defer src="/assets/showcase.js"></script>
+</head>
+<body>
+<div class="pw">
+  <header class="pn">
+    <a href="/" class="brand">SkillSync AI_tn01</a>
+    <span class="badge in">Public showcase</span>
+  </header>
+  <main>
+    <section class="hero career-hero">
+      <div class="hero-copy">
+        <span class="eyebrow">JOBS · SKILLS · PRACTICE</span>
+        <h1>Find the role.<br><em>Build the skills.</em></h1>
+        <p>Browse current employer openings, then try the skill-gap and résumé tools with a fictional profile. No sign-in or uploads.</p>
+        <div class="row"><a class="btn" href="#jobs">Find live jobs</a><a class="btn ghost" href="#roadmap">Try a sample roadmap</a></div>
+      </div>
+      <div class="skill-map" aria-label="How SkillSync works">
+        <span class="eyebrow">FROM POSTING TO PRACTICE</span>
+        <div><b>01</b><span>Find an opening<small>Go straight to the original employer</small></span></div>
+        <div><b>02</b><span>Compare skills<small>See what a sample candidate still needs</small></span></div>
+        <div><b>03</b><span>Learn and practise<small>Free resources and quick self-checks</small></span></div>
+      </div>
+    </section>
+    <section id="jobs" class="card showcase-card" aria-labelledby="jobs-heading">
+      <h2 id="jobs-heading">Live job recommendations</h2>
+      <p class="mu">Published openings from employer boards. SkillSync never submits an application.</p>
+      <form id="job-search">
+        <div class="grid g2">
+          <label>Job title or employer<input name="q" maxlength="100" placeholder="e.g. Data analyst" autocomplete="off"></label>
+          <label>Location<input name="location" maxlength="80" value="India" placeholder="e.g. Chennai" autocomplete="off"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="internships_only"> Internships only</label>
+        <div class="row"><button type="submit" class="btn">Find openings</button><a class="btn ghost" href="https://www.linkedin.com/jobs/" target="_blank" rel="noopener noreferrer">Search on LinkedIn</a></div>
+      </form>
+      <p class="mu sm">LinkedIn opens separately and is not part of this feed. Filters aren’t sent to the employer boards.</p>
+      <p id="job-status" role="status">Select Find openings to check the employer boards.</p>
+      <div id="job-results" class="grid g2"></div>
+    </section>
+    <section id="roadmap" class="card showcase-card" aria-labelledby="roadmap-heading">
+      <h2 id="roadmap-heading">Try a skill-gap roadmap</h2>
+      <p class="mu">These are fictional roles, not openings from the job feed. Practice checks aren’t employer exams or certifications.</p>
+      <label for="sample-role">Sample role</label>
+      <select id="sample-role">
+        <option value="data">Data Analyst Intern</option>
+        <option value="backend">Backend Developer Intern</option>
+        <option value="frontend">Frontend Developer Intern</option>
+      </select>
+      <div id="sample-summary" aria-live="polite"></div>
+      <div id="sample-roadmap"></div>
+      <details>
+        <summary>Sample résumé</summary>
+        <p class="mu sm">Only the fictional candidate’s confirmed skills appear in this draft.</p>
+        <pre id="sample-resume"></pre>
+        <button type="button" class="btn ghost" id="sample-download">Download sample DOCX</button>
+      </details>
+    </section>
+  </main>
+  <footer class="mu sm">No accounts, personal résumés, trackers, or profile storage on this showcase.</footer>
+</div>
+</body>
+</html>
