@@ -52,6 +52,12 @@ async ["apply-agent"](id){
   const area=(label,name,value,attrs='')=>`<label>${label}<textarea name="${name}" rows="3" maxlength="5000" ${attrs}${lock}>${escapeHtml(value)}</textarea></label>`;
   return intro+`<div class="card"><h2>${escapeHtml(job.title)} · ${escapeHtml(job.company)}</h2>${nav}
     <p class="mu">Draft inputs stay in this page. The app does not verify posting eligibility or send anything to an employer.</p>
+    ${sample?'':`<details><summary>Use the employer’s requirements</summary>
+      <p class="mu sm">Paste the requirements section to find named skills covered by the learning catalog. Review the suggestions and add other requirements yourself. The text stays in this tab.</p>
+      <label>Employer requirements excerpt<textarea id="posting-requirements" rows="4" maxlength="12000"></textarea></label>
+      <button class="btn ghost" type="button" onclick="suggestPostingRequirements()">Suggest skills to review</button>
+      <p class="mu sm" id="posting-requirements-status" role="status"></p>
+    </details>`}
     <form id="application-studio" data-title="${escapeHtml(job.title)}" data-company="${escapeHtml(job.company)}" data-url="${escapeHtml(job.posting_url)}" onsubmit="return prepareApplication(event)" oninput="clearApplicationReview()">
       <div class="grid g2">${text('Your name','name',sample?'Asha Example':'','required maxlength="100" autocomplete="off"')}${text('Contact details (optional)','contact',sample?'asha@example.invalid':'','maxlength="220" autocomplete="off"')}</div>
       <div class="grid g2">${area('Skills required in the posting (one per line or comma separated)','requirements',sample?'SQL, Python, Tableau':'','required')}${area('Your actual skills (review profile suggestions)','skills',sample?'SQL, Python, Excel':skills.filter(s=>s.src?.length).map(s=>s.n).filter(Boolean).join(', '),'required')}</div>

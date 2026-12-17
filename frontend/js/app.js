@@ -56,6 +56,20 @@ async function buildCoachPlan(e){
 function clearApplicationReview(){
   $('application-review')?.replaceChildren();
 }
+function suggestPostingRequirements(){
+  const text=$('posting-requirements'),status=$('posting-requirements-status');
+  const target=$('application-studio')?.elements.namedItem('requirements');
+  if(!text||!status||!target||sampleMode())return;
+  const suggested=gapLearning.suggestFromPosting(text.value);
+  if(!suggested.length){status.textContent='No supported skill names found. Enter the requirements manually.';return}
+  const existing=target.value.split(/[,\n]/).map(value=>value.trim().toLowerCase());
+  const added=suggested.filter(skill=>!existing.includes(skill.toLowerCase()));
+  if(added.length){
+    target.value=[target.value.trim(),...added].filter(Boolean).join('\n');
+    clearApplicationReview();
+  }
+  status.textContent='Skills found: '+suggested.join(', ')+'. Keep only those the employer actually requires.';
+}
 function prepareApplication(event){
   event.preventDefault();
   const form=event.currentTarget, output=$('application-review');
@@ -74,6 +88,7 @@ function prepareApplication(event){
   line('p',draft.matched.length+' of '+draft.required+' listed skills matched. This is not an eligibility check.');
   line('p','Matches: '+(draft.matched.join(', ')||'None'));
   line('p','Not in your skills list: '+(draft.missing.join(', ')||'None'));
+  if (!sampleMode()) panel.append(gapLearning.render(document,draft.missing));
   function preview(title,value){
     const label=line('label',title);
     const area=document.createElement('textarea');area.value=value;area.rows=9;area.readOnly=true;label.append(area);
