@@ -108,7 +108,8 @@ if(!PUB.includes(p)&&!token){go('login');return}
 if(token&&(p=='login'||p=='register')){go('dashboard');return}
 try{if(token&&!PUB.includes(p))await api.me();
 const pg=p||'landing',fn=pages[pg]||pages.dashboard,b=await fn(id);
-$('root').innerHTML=PUB.includes(p)?pub(b):shell(pg in pages?p:'dashboard',b);scrollTo(0,0)}
+$('root').innerHTML=PUB.includes(p)?pub(b):shell(pg in pages?p:'dashboard',b);scrollTo(0,0);
+if(p==='jobs'&&!demoMode)$('live-job-search')?.requestSubmit();}
 catch(e){$('root').innerHTML=pub('<div class="card auth"><h1>Something went wrong</h1><p class="mu" style="margin:10px 0">'+escapeHtml(e.message)+'</p><a class="btn" href="#/">Back to start</a></div>')}}
 async function boot(){
   try{demoMode=(await api.health()).mode==='demo'}
@@ -116,3 +117,58 @@ async function boot(){
   addEventListener('hashchange',route);route();
 }
 boot();
+
+async function runLiveJobSearch(event){
+  event.preventDefault();
+  const form=event.currentTarget,result=$('live-job-result'),btn=form.querySelector('button[type=submit]');
+  const values=new FormData(form);
+  btn.disabled=true;
+  result.textContent='Checking employer job boards…';
+  try {
+    const feed=await api.liveJobs({
+      q:values.get('q')||'', location:values.get('location')||'',
+      internships_only:String(values.get('internships_only')==='true'),
+      target_only:String(values.get('target_only')==='true')
+    });
+    if(!result.isConnected)return false;
+    const ok=feed.sources.filter(s=>s.status==='checked'),failed=feed.sources.filter(s=>s.status!=='checked');
+    const ts=escapeHtml(new Date(feed.checked_at).toLocaleString());
+    const top=ok.length?`${feed.total} matching posting${feed.total===1?'':'s'} · Checked ${ts}. Refresh window: up to 2 minutes.`:
+      'No employer sources could be checked. No cached or sample openings are shown.';
+    const note=failed.length?`<p class="mu sm">Unavailable: ${failed.map(s=>escapeHtml(s.company)).join(', ')}.</p>`:'';
+    const checked=ok.length?`<p class="mu sm">Checked: ${ok.map(s=>escapeHtml(s.company)).join(', ')}.</p>`:'';
+    const cards=feed.jobs.map(j=>{
+      const link=applicationStudio.postingURL(j.posting_url);
+      if(!link)return '';
+      return `<article class="card">
+        <h2>${escapeHtml(j.title)}</h2>
+        <p class="mu sm">${escapeHtml(j.company)} · ${escapeHtml(j.location||'Location not listed')}${j.workplace?' · '+escapeHtml(j.workplace):''}</p>
+        <p class="mu sm">Employer board via ${escapeHtml(j.source)}${j.target_title_match?' · Title matches your target role':''}</p>
+        <div class="row" style="margin-top:12px"><a class="btn ghost" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">View original posting</a>
+        <button type="button" class="btn ghost" data-title="${escapeHtml(j.title)}" data-company="${escapeHtml(j.company)}" data-url="${escapeHtml(link)}" onclick="saveLiveJob(this)">Save to tracker</button></div>
+      </article>`;
+    }).join('');
+    result.innerHTML=`<div class="card" style="margin-bottom:14px"><p>${top}</p>${checked}${note}
+      ${ok.length?'<p class="mu sm">Check eligibility, deadlines and availability on the original posting.</p>':''}</div>`+
+      (cards?`<div class="grid g2">${cards}</div>`:
+       (ok.length?'<p class="mu">No matching openings on the checked boards. Try broader filters.</p>':''));
+  } catch (_) {
+    if(result.isConnected)result.textContent='Could not check live openings. No sample jobs are shown. Please try again.';
+  } finally {
+    btn.disabled=false;
+  }
+  return false;
+}
+
+async function saveLiveJob(button){
+  button.disabled=true;
+  try {
+    const {title,company,url}=button.dataset;
+    await api.saveOpportunity(null,{title,company,posting_url:url,stage:'Saved'});
+    button.textContent='Saved to tracker';
+    toast('Saved. No application was submitted.');
+  } catch (error) {
+    button.disabled=false;
+    toast(error.status===409?'This opening is already in your tracker.':'Could not save this posting.');
+  }
+}

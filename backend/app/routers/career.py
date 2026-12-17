@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import models as m
+from .. import live_jobs, models as m
+from ..config import settings
 from ..catalog import JOBS, ROLES
 from ..database import get_db
 from ..schemas import ApplyIn, AutoIn, TargetIn
@@ -41,6 +42,25 @@ def get_analysis(role: str | None = None, user: m.User = Depends(current_user), 
 @router.get("/jobs")
 def jobs(user: m.User = Depends(current_user), db: Session = Depends(get_db)):
     return job_matches(db, user)
+
+
+@router.get("/jobs/recommendations")
+async def live_recommendations(
+    q: str = Query(default="", max_length=100),
+    location: str = Query(default="", max_length=80),
+    internships_only: bool = False,
+    target_only: bool = True,
+    user: m.User = Depends(current_user),
+):
+    if settings.demo:
+        raise HTTPException(404, "Live jobs are not enabled in the sample workspace")
+    checked_at, rows, sources = await live_jobs.snapshot()
+    results, count = live_jobs.find_postings(
+        rows, role=user.target_role, query=q, location=location.strip(),
+        internships_only=internships_only, target_only=target_only,
+    )
+    return {"checked_at": checked_at, "sources": sources, "jobs": results, "total": count,
+            "refresh_seconds": live_jobs.CHECK_SECONDS}
 
 
 @router.get("/auto-apply")

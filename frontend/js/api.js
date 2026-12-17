@@ -19,6 +19,6 @@ uploadResume:f=>{const fd=new FormData();fd.append('file',f);return call('POST',
 roles:()=>call('GET','/roles'),setTarget:r=>call('PUT','/target',{role:r}),analysis:r=>call('GET','/analysis'+(r?'?role='+encodeURIComponent(r):'')),
 challenges:()=>call('GET','/challenges'),challenge:id=>call('GET','/challenges/'+id),submit:(id,b)=>call('POST',`/challenges/${id}/submit`,b),
 evaluation:id=>call('GET','/evaluations/'+(id||'latest')).catch(e=>{if(e.status==404)return null;throw e}),
-jobs:()=>call('GET','/jobs'),auto:()=>call('GET','/auto-apply'),setAuto:p=>call('PUT','/auto-apply',p).then(r=>r.applied),
+jobs:()=>call('GET','/jobs'),liveJobs:p=>call('GET','/jobs/recommendations?'+new URLSearchParams(p)),auto:()=>call('GET','/auto-apply'),setAuto:p=>call('PUT','/auto-apply',p).then(r=>r.applied),
 opportunities:()=>call('GET','/opportunities'),saveOpportunity:(id,b)=>call(id?'PUT':'POST','/opportunities'+(id?'/'+id:''),b),removeOpportunity:id=>call('DELETE','/opportunities/'+id),
 apps:()=>call('GET','/applications'),apply:id=>call('POST','/applications',{job_id:id}),withdraw:id=>call('POST',`/applications/${id}/withdraw`)};
