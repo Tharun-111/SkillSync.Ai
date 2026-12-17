@@ -14,6 +14,7 @@ from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Re
 COOKIE = "__Host-skillsync-pilot"
 LOGIN = "/_pilot/sign-in"
 LOGOUT = "/_pilot/sign-out"
+PILOT_LINK = "/skillsync-ai-tn01"
 TTL = 4 * 60 * 60
 
 
@@ -33,7 +34,7 @@ def make_gate(origin, password_sha256, signing_key, upstream=None):
     def decorate(response):
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Referrer-Policy"] = "same-origin"
         response.headers["X-Frame-Options"] = "DENY"
         return response
 
@@ -52,7 +53,7 @@ def make_gate(origin, password_sha256, signing_key, upstream=None):
         response = HTMLResponse(
             "<!doctype html><html lang=en><meta charset=utf-8>"
             "<meta name=viewport content='width=device-width,initial-scale=1'>"
-            "<title>SkillSync private test</title><main><h1>SkillSync private test</h1>"
+            "<title>SkillSync AI_tn01</title><main><h1>SkillSync AI_tn01</h1>"
             "<p>Use only fictional data in this test.</p>"
             f"<p>{escape(message)}</p><form method=post action='{LOGIN}'>"
             "<label>Test access code <input name=code type=password "
@@ -84,6 +85,8 @@ def make_gate(origin, password_sha256, signing_key, upstream=None):
         logged_in = valid(request.cookies.get(COOKIE, ""))
         if request.headers.get("host") != address.netloc:
             response = Response(status_code=400)
+        elif path == PILOT_LINK and method in {"GET", "HEAD"}:
+            response = RedirectResponse("/", 303)
         elif path == LOGIN and method == "GET":
             response = form()
         elif path == LOGIN and method == "POST" and same_origin:
@@ -123,8 +126,9 @@ def make_gate(origin, password_sha256, signing_key, upstream=None):
                 if message["type"] == "http.response.start":
                     headers = message.get("headers", [])
                     message["headers"] = [
-                        (name, value) for name, value in headers if name.lower() != b"cache-control"
-                    ] + [(b"cache-control", b"no-store")]
+                        (name, value) for name, value in headers
+                        if name.lower() not in {b"cache-control", b"referrer-policy"}
+                    ] + [(b"cache-control", b"no-store"), (b"referrer-policy", b"same-origin")]
                 await send(message)
             return await upstream(scope, receive, no_cache)
         return await decorate(response)(scope, receive, send)

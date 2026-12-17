@@ -22,7 +22,9 @@ def test_rejects_missing_security_settings():
 
 def test_gate_only_requires_correct_passphrase_and_origin():
     with TestClient(make_gate(ORIGIN, HASH, KEY), base_url=ORIGIN, follow_redirects=False) as c:
+        assert c.get("/skillsync-ai-tn01").headers["location"] == "/"
         assert c.get("/").headers["location"] == LOGIN
+        assert c.get(LOGIN).headers["referrer-policy"] == "same-origin"
         for path in ("/api/health", "/api/resume", "/docs", "/css/styles.css"):
             assert c.get(path).status_code == 401
         assert c.post(LOGIN, data={"code": CODE}).status_code == 403
@@ -50,6 +52,7 @@ def test_preserves_api_authorization_and_rejects_wrong_origin_or_tampered_cookie
         r = c.post("/api/mine", headers={"Origin": ORIGIN, "Authorization": "Bearer test-token"})
         assert r.json() == {"bearer": "Bearer test-token"}
         assert r.headers["cache-control"] == "no-store"
+        assert r.headers["referrer-policy"] == "same-origin"
         token = c.cookies.get(COOKIE)
         c.cookies.clear()
         tampered = token[:-1] + ("0" if token[-1] != "0" else "1")
