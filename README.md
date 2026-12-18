@@ -1,5 +1,13 @@
 # SkillSync AI — Evidence-Driven Career Intelligence
 
+## Live demo
+
+[Open SkillSync AI](https://skillsync-ai-tn01.onrender.com/) without an account. Browse current listings from selected employer boards, filter for internships, try a fictional skill-gap roadmap and quiz, and download a sample résumé (DOCX).
+
+**Apply opens the employer’s site. SkillSync does not submit applications.** The feed is not exhaustive and does not include LinkedIn or Workday. The showcase does not accept real accounts, résumés or private profile data.
+
+## Local workspace
+
 SkillSync helps students turn project and résumé evidence into a skill profile, compare it with a target role, and track real job applications in one private workspace. It does **not** apply to jobs for you.
 
 | Workflow | What it does |
@@ -151,7 +159,7 @@ sends only the target role, numeric skill levels and requested planning task. It
 not send uploaded files, profile contact information, or job tracker records. Keep
 provider keys out of Git; no key or live provider test is needed for the built-in planner.
 
-**Public sample web deployment:** Start with `sh scripts/start-demo.sh`. This creates an
+**Original scripted sample workspace (not the linked live showcase):** Start with `sh scripts/start-demo.sh`. This creates an
 isolated fictional workspace with no real login, résumé upload, or repository
 submission. Cloud model calls are off. Tracker changes in the public demo are for
 practice and can disappear after the service restarts. Do not enter private data there.
@@ -175,9 +183,7 @@ message. Neither output invents qualifications or guarantees an ATS result.
 
 Draft inputs are processed in the browser and not saved or sent. Review the
 draft and verify the employer link before continuing to the employer's site.
-The app does not fetch live vacancies, submit applications, or change tracker
-status automatically. The public sample workspace uses a locked fictional
-example and has no outbound application step.
+Application Studio does not fetch the pasted posting, submit applications, or change tracker status automatically. The separate public showcase reads selected employer boards; its practice tools use fictional data and never submit an application.
 
 Run `node --test frontend/tests/*.test.cjs` for the tracker and Application
 Studio checks.
