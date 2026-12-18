@@ -2,8 +2,15 @@
 
 > Don't just claim a skill. Prove it with evidence.
 
-A full-stack web app: students upload a resume, link GitHub projects, pick a target role, see evidence-based
-skill gaps, complete graded challenges, and get job matches (with optional auto-apply at a match threshold).
+## Live demo
+
+[Open SkillSync AI](https://skillsync-ai-tn01.onrender.com/) without an account. Browse current listings from selected employer boards, filter for internships, try a fictional skill-gap roadmap and quiz, and download a sample résumé (DOCX).
+
+**Apply opens the employer’s site. SkillSync does not submit applications.** The feed is not exhaustive and does not include LinkedIn or Workday. The showcase does not accept real accounts, résumés or private profile data.
+
+## Local prototype
+
+This branch contains the original local prototype: résumé and GitHub evidence, skill-gap analysis, graded practice challenges, and matching against a sample job catalog. The [public showcase source](https://github.com/Tharun-111/SkillSync.Ai/tree/career-studio-public-showcase) is on a separate branch.
 
 ## Run it
 
@@ -61,7 +68,7 @@ backend/
     schemas.py       request validation (Pydantic)
     security.py      PBKDF2 password hashing + JWT auth
     catalog.py       roles, challenges (with repo checks), jobs, skill keywords
-    services.py      skill credit, gap analysis, job matching, auto-apply, resume/GitHub parsing
+    services.py      skill credit, gap analysis, sample job matching and applications, resume/GitHub parsing
     evaluator.py     rule-based challenge grader
     github.py        read-only GitHub client
     routers/         auth, profile, career, challenges
@@ -81,8 +88,7 @@ frontend/
   Scores of 50% or more credit the challenge's skills and add an `Assessment` source.
 - A skill is **Verified** when it has 2+ independent evidence sources.
 - **Job match** = average of `min(skill level / 60, 1)` over a job's required skills.
-- **Auto-apply** (off by default): applies to jobs at or above your threshold, within a daily cap, never twice to
-  the same role. Applications can be withdrawn.
+- **Application simulation** (off by default): records matches from the sample catalog in the local app. It does not contact employers.
 
 ## API (all under `/api`, JWT bearer auth except `/auth/*`)
 | Method | Path | Purpose |
@@ -98,11 +104,11 @@ frontend/
 | POST | `/challenges/{id}/submit` | grade a repo `{repo_url, notes}` |
 | GET | `/evaluations/{id or latest}` | evaluation results |
 | GET | `/jobs` | ranked job matches |
-| GET/PUT | `/auto-apply` | `{on, min, cap}` |
-| GET/POST | `/applications`, POST `/applications/{id}/withdraw` | application history |
+| GET/PUT | `/auto-apply` | sample application settings: `{on, min, cap}` |
+| GET/POST | `/applications`, POST `/applications/{id}/withdraw` | sample application history |
 
 ## Production to-do
-- Replace the static job list in `catalog.py` with a real job feed, and make "apply" call the job board or ATS.
+- The local prototype uses a sample catalog; the separate public showcase reads selected live employer boards.
 - Add Alembic migrations and use Postgres.
 - Add rate limiting, email verification and password reset.
 - The grader is rule-based; plug an LLM reviewer into `evaluator.evaluate` (keep the return shape).
