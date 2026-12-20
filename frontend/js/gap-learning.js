@@ -9,6 +9,7 @@ const gapLearning = (() => {
         ['How should a script handle an input conversion that may raise ValueError?', ['Hide every exception','Remove validation','Catch ValueError near the conversion'], 2, 'Catch the expected exception and handle or report the bad row explicitly.']
       ]},
     {skill:'SQL', aliases:['structured query language'], source:'PostgreSQL SQL tutorial', url:'https://www.postgresql.org/docs/current/tutorial-sql.html',
+      gradedPractice:{title:'Harvard CS50 SQL: Relating',url:'https://cs50.harvard.edu/sql/psets/1/'},
       access:'Free official tutorial', learn:'Practice SELECT, joins, grouping, and aggregate filters.',
       build:'Write a query that ranks departments by fulfilled orders while retaining departments with zero orders.',
       quiz:[
@@ -90,6 +91,12 @@ const gapLearning = (() => {
       link.href=track.url;link.target='_blank';link.rel='noopener noreferrer';
       link.parentNode.append(document.createTextNode(' ('+track.access+'). '+track.learn));
       add(item,'p','Practice: '+track.build);
+      if (track.gradedPractice) {
+        const practice=add(item,'p','Optional external graded practice: ');
+        const external=add(practice,'a',track.gradedPractice.title);
+        external.href=track.gradedPractice.url;external.target='_blank';external.rel='noopener noreferrer';
+        practice.append(document.createTextNode(' (free open courseware). CS50 handles grading; results do not sync to SkillSync.'));
+      }
       const exercise=add(item,'details');
       add(exercise,'summary','Take the '+track.skill+' practice check');
       const fields=track.quiz.map(([question,choices])=>{

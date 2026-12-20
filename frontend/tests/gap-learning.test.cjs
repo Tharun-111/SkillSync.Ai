@@ -57,3 +57,14 @@ test('job description suggestions only report named catalog skills and do not in
   assert.deepEqual(helper.suggestFromPosting('HTML, GitHub, NoSQL, spreadsheet reporting, deployment'),[]);
   assert.deepEqual(helper.suggestFromPosting('fast api, Git, scikit-learn'), ['Git','FastAPI','Machine Learning']);
 });
+
+test('only a missing SQL skill offers optional external graded practice',()=>{
+  const links=missing=>learning.render(dom(),missing).find(x=>x.tag==='a');
+  const external=links(['SQL','Python']).find(x=>x.href==='https://cs50.harvard.edu/sql/psets/1/');
+  assert.ok(external);
+  assert.equal(external.target,'_blank');
+  assert.equal(external.rel,'noopener noreferrer');
+  assert.ok(links(['SQL']).some(x=>x.href==='https://www.postgresql.org/docs/current/tutorial-sql.html'));
+  assert.ok(!links(['Python','Docker']).some(x=>x.href===external.href));
+  assert.ok(!links(prepare('SQL','SQL').missing).some(x=>x.href===external.href));
+});
